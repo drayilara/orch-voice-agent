@@ -15,6 +15,8 @@ class SimulatorAgent(Agent):
 
 async def entrypoint(ctx: agents.JobContext):
 
+    print("Job metadata:", repr(ctx.job.metadata))
+    
     metadata = json.loads(ctx.job.metadata)
     instructions = metadata.get("instructions", "You are a helpful simulator for a doctor preparing for the PLAB 2 exam.")
     voice = metadata.get("voice", "coral")
@@ -37,4 +39,8 @@ async def entrypoint(ctx: agents.JobContext):
     await ctx.connect()
 
 if __name__ == "__main__":
-    agents.cli.run_app(agents.WorkerOptions(entrypoint_fnc=entrypoint))
+    agents.cli.run_app(agents.WorkerOptions(entrypoint_fnc=entrypoint, agent_name="SIMULATION_AGENT"))
+
+
+
+

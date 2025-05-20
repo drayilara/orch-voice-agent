@@ -15,11 +15,12 @@ class SimulatorAgent(Agent):
 
 async def entrypoint(ctx: agents.JobContext):
 
-    print("Job metadata:", repr(ctx.job.metadata))
     
     metadata = json.loads(ctx.job.metadata)
     instructions = metadata.get("instructions", "You are a helpful simulator for a doctor preparing for the PLAB 2 exam.")
     voice = metadata.get("voice", "coral")
+
+    print("processed metadata successfully");
 
     session = AgentSession(
         llm=openai.realtime.RealtimeModel(

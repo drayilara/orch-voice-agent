@@ -4,7 +4,8 @@ from livekit.agents import AgentSession, Agent, RoomInputOptions
 from livekit.plugins import (
     openai,
     noise_cancellation,
-    silero
+    silero,
+    turn_detector
 )
 import json
 
@@ -27,6 +28,7 @@ async def entrypoint(ctx: agents.JobContext):
 
     session = AgentSession(
         vad=silero.VAD.load(min_silence_duration=0.35),
+        turn_detection=turn_detector.english.EnglishModel(),
         stt=openai.STT(
         model="gpt-4o-mini-transcribe",
         language="en",

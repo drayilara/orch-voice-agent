@@ -4,6 +4,7 @@ from livekit.agents import AgentSession, Agent, RoomInputOptions
 from livekit.plugins import (
     openai,
     noise_cancellation,
+    silero
 )
 import json
 
@@ -25,14 +26,15 @@ async def entrypoint(ctx: agents.JobContext):
     print("processed metadata successfully")
 
     session = AgentSession(
-        llm=openai.realtime.RealtimeModel(
-            voice=voice,
-            model="gpt-4o-mini-realtime-preview-2024-12-17",
-        ),
+        vad=silero.VAD.load(min_silence_duration=0.35),
         stt=openai.STT(
         model="gpt-4o-mini-transcribe",
         language="en",
         detect_language=False,
+        ),
+        llm=openai.realtime.RealtimeModel(
+            voice=voice,
+            model="gpt-4o-mini-realtime-preview-2024-12-17",
         ),
     )
 

@@ -20,13 +20,17 @@ async def entrypoint(ctx: agents.JobContext):
     instructions = metadata.get("instructions", "You are a helpful simulator for a doctor preparing for the PLAB 2 exam.")
     voice = metadata.get("voice", "coral")
 
-    print("processed metadata successfully");
+    print("processed metadata successfully")
 
     session = AgentSession(
         llm=openai.realtime.RealtimeModel(
             voice=voice,
-            model="gpt-4o-mini-realtime-preview-2024-12-17"
-        )
+            model="gpt-4o-mini-realtime-preview-2024-12-17",
+        ),
+        stt=openai.STT(
+        model="gpt-4o-mini-transcribe",
+        language="en-US"
+        ), 
     )
 
     await session.start(

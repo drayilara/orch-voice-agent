@@ -27,7 +27,6 @@ async def entrypoint(ctx: agents.JobContext):
 
     session = AgentSession(
         vad=silero.VAD.load(min_silence_duration=0.35),
-        turn_detection=EnglishModel(),
         stt=openai.STT(
         model="gpt-4o-mini-transcribe",
         language="en",

@@ -5,9 +5,12 @@ from livekit.plugins import (
     openai,
     noise_cancellation,
 )
+from livekit.plugins.turn_detector.english import EnglishModel
 import json
 
 load_dotenv()
+
+
 
 class SimulatorAgent(Agent):
     def __init__(self, instructions: str) -> None: 
@@ -29,8 +32,10 @@ async def entrypoint(ctx: agents.JobContext):
         ),
         stt=openai.STT(
         model="gpt-4o-mini-transcribe",
-        language="en-US"
-        ), 
+        language="en",
+        detect_language=False,
+        ),
+        turn_detection=EnglishModel()
     )
 
     await session.start(

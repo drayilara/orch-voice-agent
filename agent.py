@@ -5,7 +5,6 @@ from livekit.plugins import (
     openai,
     noise_cancellation,
 )
-from livekit.plugins.turn_detector.multilingual import MultilingualModel
 import json
 
 load_dotenv()
@@ -35,7 +34,6 @@ async def entrypoint(ctx: agents.JobContext):
         language="en",
         detect_language=False,
         ),
-        turn_detection=MultilingualModel()
     )
 
     await session.start(

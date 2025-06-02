@@ -6,7 +6,6 @@ from livekit.plugins import (
     noise_cancellation,
     silero
 )
-from livekit.plugins.turn_detector.english import EnglishModel
 import json
 
 load_dotenv()

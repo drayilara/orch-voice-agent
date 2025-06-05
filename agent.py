@@ -17,31 +17,20 @@ print("✅ Environment variables loaded.")
 class SimulatorAgent(Agent):
     def __init__(self, instructions: str) -> None:
         super().__init__(instructions=instructions)
-        print(f"🤖 SimulatorAgent initialized with instructions: '{instructions[:50]}...'") # Print first 50 chars of instructions
+
 
 async def entrypoint(ctx: agents.JobContext):
-    print("\n🏁 --- Entrypoint called ---")
-    print(f"📄 Job ID: {ctx.job.id}")
-    print(f"룸 Room Name: {ctx.room.name}")
 
     try:
         metadata_str = ctx.job.metadata
-        print(f"🔍 Raw metadata string: {metadata_str}")
         if not metadata_str:
-            print("⚠️ Warning: Metadata is empty. Using default values.")
             metadata = {}
         else:
             metadata = json.loads(metadata_str)
-        print(f"🧩 Parsed metadata: {metadata}")
 
         instructions = metadata.get("instructions", "You are a helpful simulator for a doctor preparing for the PLAB 2 exam.")
         voice = metadata.get("voice", "coral")
-        print(f"🗣️ Instructions set: '{instructions[:50]}...'")
-        print(f"🎤 Voice set: {voice}")
-
-        print("\n🛠️ --- Configuring AgentSession ---")
         vad = silero.VAD.load(min_silence_duration=0.35)
-        print("🎙️ VAD loaded.")
 
         stt = openai.STT(
                 model="gpt-4o-mini-transcribe",
@@ -52,37 +41,29 @@ async def entrypoint(ctx: agents.JobContext):
 
         llm = openai.realtime.RealtimeModel(
             voice=voice,
-            model="gpt-4o-realtime-preview-2025-06-03",
+            model="gpt-4o-mini-realtime-preview-2024-12-17",
         )
-        print(f"🧠 LLM configured with voice '{voice}' and model gpt-4o-mini-realtime-preview-2024-12-17.")
 
         session = AgentSession(
             vad=vad,
             stt=stt,
             llm=llm,
         )
-        print("🤝 AgentSession created.")
 
         agent_instance = SimulatorAgent(instructions=instructions)
-        print("🧑‍⚕️ SimulatorAgent instance created for session.")
 
         room_input_options = RoomInputOptions(
             noise_cancellation=noise_cancellation.BVC(),
         )
-        print("🎧 RoomInputOptions with noise cancellation configured.")
 
-        print("\n▶️ --- Starting AgentSession ---")
         await session.start(
             room=ctx.room,
             agent=agent_instance,
             room_input_options=room_input_options,
         )
-        print("✅ AgentSession started successfully.")
 
-        print("\n🔗 --- Connecting to context ---")
         await ctx.connect()
-        print("✅ Context connected successfully.")
-        print("🎉 Entrypoint finished successfully. Agent is running.")
+
 
     except json.JSONDecodeError as e:
         print(f"❌ ERROR: Failed to decode JSON metadata: {e}")

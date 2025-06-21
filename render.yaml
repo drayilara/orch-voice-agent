@@ -1,11 +1,11 @@
 services:
 - type: pserv
-  repo: https://github.com/drayilara/plabosce-voice-agent.git
+  repo: https://github.com/drayilara/orch-voice-agent.git
 
   # Change this to the path containing your Dockerfile
   rootDir: .
 
-  name: plabosce-agent
+  name: orch-voice-agent
   runtime: docker
 
   # Free plan is not available for private services

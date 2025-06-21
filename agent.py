@@ -1,11 +1,8 @@
 from dotenv import load_dotenv
 from livekit import agents
 from livekit.agents import AgentSession, Agent, RoomInputOptions
-from livekit.plugins import (
-    openai,
-    noise_cancellation,
-    silero
-)
+from livekit.plugins import openai, silero, assemblyai, elevenlabs
+from livekit.plugins.turn_detector.multilingual import MultilingualModel
 import json
 
 print("🚀 Script starting: Importing modules...")
@@ -29,37 +26,40 @@ async def entrypoint(ctx: agents.JobContext):
             metadata = json.loads(metadata_str)
 
         instructions = metadata.get("instructions", "You are a helpful simulator for a doctor preparing for the PLAB 2 exam.")
-        voice = metadata.get("voice", "coral")
-        vad = silero.VAD.load(min_silence_duration=0.35)
 
-        stt = openai.STT(
-                model="gpt-4o-mini-transcribe",
-                language="en",
-                detect_language=False,
-        )
-        print("📝 STT configured with model gpt-4o-mini-transcribe.")
+        voice = metadata.get("voice", "SAz9YHcvj6GT2YYXdXww")
 
-        llm = openai.realtime.RealtimeModel(
-            voice=voice,
-            model="gpt-4o-mini-realtime-preview-2024-12-17",
+        vad = silero.VAD.load(min_silence_duration=0.55)
+
+        openai_llm=openai.LLM(
+            model="gpt-4.1-mini-2025-04-14"
         )
+
+        assembly_stt= assemblyai.STT()
+
+        print("🔄Voice...", voice)
+
+        eleven_tts=elevenlabs.TTS(
+            voice_id=voice,
+            model="eleven_multilingual_v2"
+        )
+
 
         session = AgentSession(
             vad=vad,
-            stt=stt,
-            llm=llm,
+            stt=assembly_stt,
+            llm=openai_llm,
+            tts=eleven_tts,
+            turn_detection=MultilingualModel(),
+            max_endpointing_delay=2.0,
         )
+
 
         agent_instance = SimulatorAgent(instructions=instructions)
-
-        room_input_options = RoomInputOptions(
-            noise_cancellation=noise_cancellation.BVC(),
-        )
 
         await session.start(
             room=ctx.room,
             agent=agent_instance,
-            room_input_options=room_input_options,
         )
 
         await ctx.connect()
@@ -78,7 +78,7 @@ if __name__ == "__main__":
     print("\n🔄 --- Main execution block ---")
     print("🔧 Initializing WorkerOptions and running app...")
     try:
-        agents.cli.run_app(agents.WorkerOptions(entrypoint_fnc=entrypoint, agent_name="SIMULATION_AGENT"))
+        agents.cli.run_app(agents.WorkerOptions(entrypoint_fnc=entrypoint, agent_name="ORCH_VOICE_AGENT"))
         print("🚪 Application shut down gracefully.")
     except Exception as e:
         print(f"❌ An critical error occurred in __main__: {e}")

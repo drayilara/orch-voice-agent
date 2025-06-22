@@ -37,7 +37,7 @@ async def entrypoint(ctx: agents.JobContext):
 
         assembly_stt= assemblyai.STT()
 
-        print("🔄Voice...", voice)
+        print("Voice...", voice)
 
         eleven_tts=elevenlabs.TTS(
             voice_id=voice,

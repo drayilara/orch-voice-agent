@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 from livekit import agents
 from livekit.agents import AgentSession, Agent, RoomInputOptions
-from livekit.plugins import openai, silero, assemblyai, elevenlabs, google
+from livekit.plugins import openai, silero, assemblyai, elevenlabs
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
 import json
 
@@ -36,11 +36,6 @@ async def entrypoint(ctx: agents.JobContext):
         )
 
         assembly_stt= assemblyai.STT()
-
-        eleven_tts=elevenlabs.TTS(
-            voice_id=voice,
-            model="eleven_multilingual_v2"
-        )
 
         openai_tts = openai.TTS(
             voice=voice,

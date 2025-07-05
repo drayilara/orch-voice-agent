@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 from livekit import agents
 from livekit.agents import AgentSession, Agent, RoomInputOptions
-from livekit.plugins import openai, silero, assemblyai, elevenlabs
+from livekit.plugins import openai, silero, assemblyai, elevenlabs, google
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
 import json
 
@@ -27,7 +27,7 @@ async def entrypoint(ctx: agents.JobContext):
 
         instructions = metadata.get("instructions", "You are a helpful simulator for a doctor preparing for the PLAB 2 exam.")
 
-        voice = metadata.get("voice", "SAz9YHcvj6GT2YYXdXww")
+        voice = metadata.get("voice", "ash")
 
         vad = silero.VAD.load(min_silence_duration=0.55)
 
@@ -37,11 +37,14 @@ async def entrypoint(ctx: agents.JobContext):
 
         assembly_stt= assemblyai.STT()
 
-        print("Voice...", voice)
-
         eleven_tts=elevenlabs.TTS(
             voice_id=voice,
             model="eleven_multilingual_v2"
+        )
+
+        openai_tts = openai.TTS(
+            voice=voice,
+            model="gpt-4o-mini-tts"
         )
 
 
@@ -49,7 +52,7 @@ async def entrypoint(ctx: agents.JobContext):
             vad=vad,
             stt=assembly_stt,
             llm=openai_llm,
-            tts=eleven_tts,
+            tts=openai_tts,
             turn_detection=MultilingualModel(),
             max_endpointing_delay=2.0,
         )

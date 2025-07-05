@@ -11,10 +11,6 @@ services:
   # Free plan is not available for private services
   plan: starter
 
-  # Environment variables are stored in a group
-  # created in the Render dashboard.
-  envVars:
-  - fromGroup: orch-voice-agent
   region: frankfurt
 
   # 300s is the standard allowed maximum. Talk to render.com support if you need this increased.
